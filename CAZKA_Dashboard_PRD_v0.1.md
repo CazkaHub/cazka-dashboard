@@ -50,7 +50,7 @@ audience:
 10. Timestamp dari backend adalah ISO 8601 UTC. Dashboard menampilkan waktu dalam `Asia/Jakarta` untuk prototype.
 11. Jangan menampilkan atau mengaktifkan fitur top-up, refund otomatis, `FULL_BATTERY`, `NO_LOAD`, threshold current, overtime fee, max daily fee, atau maximum session duration charge.
 12. `API-SES-03` dan `API-TEL-01` memiliki contoh field threshold/load status lama; field tersebut tidak boleh ditampilkan karena fitur terkait DROPPED.
-13. `API-CRD-02.initialBalance` pada API Schema belum selaras dengan keputusan saldo demo melalui manual database insert. Dashboard tidak boleh menyediakan initial balance input sampai kontrak dan keputusan saldo direkonsiliasi.
+13. `API-CRD-02` hanya menerima `uidHash`; Dashboard tidak boleh menyediakan input initial balance.
 14. General PRD menyatakan door-close timeout configurable melalui dashboard (default awal 60 detik), tetapi API untuk membaca/mengubah konfigurasi tersebut belum tersedia. Jangan membuat halaman/form aktif sampai contract, role, dan storage owner disepakati.
 15. Konfigurasi frontend non-secret (misalnya API base URL) boleh diberikan saat build/runtime melalui konfigurasi publik. Tidak boleh ada database credentials, JWT signing keys, AWS secret, device private key, atau backend secret di browser bundle.
 16. Token storage policy, refresh-token handling, CSRF/cookie strategy, dan exact JWT claim mapping harus mengikuti keputusan Auth/Gateway. Jangan memutuskan localStorage/sessionStorage/cookie secara sepihak.
