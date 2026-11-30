@@ -1,66 +1,96 @@
-/**
- * Main Application Component
- * 
- * This is the root component that orchestrates the entire React application.
- * It sets up routing, provides global context, and applies theme-based styling with TypeScript.
- * 
- * Key Features:
- * - Centralized routing with React Router
- * - Dynamic theme application (light/dark mode)
- * - Responsive layout structure
- * - Global state management integration with TypeScript
- * - HTML document class management for dark mode
- * 
- * Architecture Notes:
- * - Uses React Router for client-side navigation
- * - Integrates with AppContext for theme management
- * - Applies theme classes to the root container
- * - Updates document.documentElement.classList for Tailwind dark mode
- * - TypeScript provides compile-time type checking
- * 
- * @returns {JSX.Element} The main application layout with routing
- */
+import React, { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import { LoadingBlock } from '@/components/ui/StateFeedback';
+import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { ToastProvider } from '@/context/ToastContext';
+import { AuditLogsPage } from '@/pages/AuditLogsPage';
+import { LockerDetailPage } from '@/pages/LockerDetailPage';
+import { LockersPage } from '@/pages/LockersPage';
+import { LoginPage } from '@/pages/LoginPage';
+import { NotFoundPage } from '@/pages/NotFoundPage';
+import { OverviewPage } from '@/pages/OverviewPage';
+import { SettingsPage } from '@/pages/SettingsPage';
+import { StationsPage } from '@/pages/StationsPage';
+import { TariffsPage } from '@/pages/TariffsPage';
+import { TransactionDetailPage } from '@/pages/TransactionDetailPage';
+import { TransactionsPage } from '@/pages/TransactionsPage';
+import { UsersPage } from '@/pages/UsersPage';
+import { logDiagnostic } from '@/utils/errorLogger';
 
-import { useEffect } from 'react'
-import { Routes, Route } from 'react-router-dom'
-import { useThemeContext } from './hooks/useTheme'
-import Navbar from './components/layout/Navbar'
-import Home from './pages/Home'
-import About from './pages/About'
-import Contact from './pages/Contact'
+const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { isAuthenticated, isLoading } = useAuth();
+  const location = useLocation();
 
-function App() {
-  // Extract theme state from global theme context
-  const { theme } = useThemeContext()
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#EEEEEE] p-6">
+        <div className="w-full max-w-sm">
+          <LoadingBlock label="Checking session..." />
+        </div>
+      </div>
+    );
+  }
 
-  // Update document class for Tailwind dark mode
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  return <>{children}</>;
+};
+
+export const App: React.FC = () => {
   useEffect(() => {
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark')
-    } else {
-      document.documentElement.classList.remove('dark')
-    }
-  }, [theme])
+    const onUnhandledRejection = (event: PromiseRejectionEvent) => {
+      const reason = event.reason;
+      logDiagnostic({
+        level: 'error',
+        category: 'runtime',
+        code: 'ERR_UNHANDLED_REJECTION',
+        message: reason instanceof Error ? reason.message : String(reason ?? 'Unhandled rejection'),
+      });
+    };
+    window.addEventListener('unhandledrejection', onUnhandledRejection);
+    return () => window.removeEventListener('unhandledrejection', onUnhandledRejection);
+  }, []);
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 ${
-      theme === 'dark' 
-        ? 'bg-gray-900 text-white' 
-        : 'bg-gray-50 text-gray-900'
-    }`}>
-      {/* Navigation Bar */}
-      <Navbar />
-      
-      {/* Main Content Area */}
-      <main className="container mx-auto px-4 py-8">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-        </Routes>
-      </main>
-    </div>
-  )
-}
+    <ErrorBoundary>
+      <ToastProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
 
-export default App
+              <Route
+                path="/"
+                element={
+                  <ProtectedRoute>
+                    <DashboardLayout />
+                  </ProtectedRoute>
+                }
+              >
+                <Route index element={<Navigate to="/overview" replace />} />
+                <Route path="overview" element={<OverviewPage />} />
+                <Route path="stations" element={<StationsPage />} />
+                <Route path="lockers" element={<LockersPage />} />
+                <Route path="lockers/:lockerId" element={<LockerDetailPage />} />
+                <Route path="transactions" element={<TransactionsPage />} />
+                <Route path="transactions/:sessionId" element={<TransactionDetailPage />} />
+                <Route path="tariffs" element={<TariffsPage />} />
+                <Route path="users" element={<UsersPage />} />
+                <Route path="audit-logs" element={<AuditLogsPage />} />
+                <Route path="settings" element={<SettingsPage />} />
+              </Route>
+
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </ToastProvider>
+    </ErrorBoundary>
+  );
+};
+
+export default App;

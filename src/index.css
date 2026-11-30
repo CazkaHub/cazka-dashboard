@@ -1,1 +1,217 @@
 @import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Montserrat', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --color-cazka-orange: #ff6b00;
+  --color-cazka-blue: #08aed6;
+  --color-cazka-dark: #16202c;
+  --color-cazka-dark-2: #1c314a;
+  --color-cazka-light: #eeeeee;
+  --color-cazka-gray: #747474;
+  --color-cazka-green: #00c31d;
+  --color-cazka-red: #ff170f;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: 'Montserrat', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background-color: #eeeeee;
+    color: #16202c;
+  }
+}
+
+.cazka-card {
+  background-color: #eeeeee;
+  border-radius: 10px;
+  box-shadow:
+    0px 1px 2px rgba(0, 0, 0, 0.25),
+    0px 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.cazka-card-hover {
+  background-color: #eeeeee;
+  border-radius: 10px;
+  box-shadow:
+    0px 1px 2px rgba(0, 0, 0, 0.25),
+    0px 2px 6px rgba(0, 0, 0, 0.12);
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.cazka-card-hover:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0px 2px 4px rgba(0, 0, 0, 0.28),
+    0px 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.cazka-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.cazka-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #eeeeee;
+  border: 1px solid #16202c;
+}
+
+.cazka-table th,
+.cazka-table td {
+  border-bottom: 1px solid #16202c;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+
+.cazka-table th {
+  font-weight: 700;
+  color: #eeeeee;
+  text-align: left;
+  letter-spacing: 0.03em;
+  background-color: #16202c;
+  padding: 11px 12px;
+}
+
+.cazka-table tbody tr {
+  transition: background-color 140ms ease;
+}
+
+.cazka-table tbody tr:hover {
+  background-color: rgba(22, 32, 44, 0.04);
+}
+
+@keyframes cazkaPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cazkaBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cazkaModalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes cazkaDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cazka-page-enter {
+  animation: cazkaPageIn 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes cazkaPaginationIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cazka-pagination-enter {
+  animation: cazkaPaginationIn 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.cazka-backdrop-enter {
+  animation: cazkaBackdropIn 280ms ease-out both;
+}
+
+.cazka-modal-enter {
+  animation: cazkaModalIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cazkaToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) translateX(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) translateX(0) scale(1);
+  }
+}
+
+@keyframes cazkaToastOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) translateX(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px) translateX(16px) scale(0.96);
+  }
+}
+
+@keyframes cazkaToastProgress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.cazka-toast-enter {
+  animation: cazkaToastIn 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cazka-toast-exit {
+  animation: cazkaToastOut 260ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.cazka-toast-progress {
+  transform-origin: left center;
+  animation: cazkaToastProgress 4500ms linear forwards;
+}
+
+@keyframes cazkaChartReveal {
+  from {
+    opacity: 0.25;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.cazka-chart-reveal {
+  animation: cazkaChartReveal 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cazka-dropdown-enter {
+  animation: cazkaDropdownIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
