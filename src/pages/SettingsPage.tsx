@@ -100,13 +100,13 @@ export const SettingsPage: React.FC = () => {
             <h3 className="text-base font-bold text-[#16202C]">Current Account</h3>
             <dl className="mt-4 grid grid-cols-[120px_1fr] gap-y-2.5 text-sm">
               <dt className="font-semibold text-[#747474]">Username</dt>
-              <dd className="font-semibold text-[#16202C]">{user?.username || '—'}</dd>
+              <dd className="font-semibold text-[#16202C]">{user?.username || '-'}</dd>
 
               <dt className="font-semibold text-[#747474]">Full Name</dt>
-              <dd className="font-semibold text-[#16202C]">{user?.fullName || '—'}</dd>
+              <dd className="font-semibold text-[#16202C]">{user?.fullName || '-'}</dd>
 
               <dt className="font-semibold text-[#747474]">Role</dt>
-              <dd className="font-bold text-[#FF6B00]">{user?.role || '—'}</dd>
+              <dd className="font-bold text-[#FF6B00]">{user?.role || '-'}</dd>
             </dl>
           </div>
 

@@ -419,7 +419,7 @@ export const LockerDetailPage: React.FC = () => {
           {realtime && (
             <div className="flex flex-wrap gap-2 text-xs font-semibold">
               <span className="rounded-full bg-[#16202C]/10 px-3 py-1">
-                Admin: {locker ? getResolvedAdminStatus(locker) : '—'}
+                Admin: {locker ? getResolvedAdminStatus(locker) : '-'}
               </span>
               <span className="rounded-full bg-[#16202C]/10 px-3 py-1">
                 Occupancy: {realtime.occupancyStatus}
@@ -471,7 +471,7 @@ export const LockerDetailPage: React.FC = () => {
               <div className="min-w-0">
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-[24px] font-semibold leading-none text-[#16202C]">
-                    {item.value !== null ? item.value : '—'}
+                    {item.value !== null ? item.value : '--'}
                   </span>
                   <span className="text-[11px] font-semibold italic text-[#08AED6]">
                     {item.unit}
@@ -613,7 +613,8 @@ export const LockerDetailPage: React.FC = () => {
                 />
               </button>
               <span className="text-sm font-semibold text-[#747474]">
-                Out Of Service {isOos && locker.outOfServiceReason ? `(${locker.outOfServiceReason})` : ''}
+                Out Of Service
+                {isOos && locker.outOfServiceReason ? `: ${locker.outOfServiceReason}` : ''}
               </span>
             </div>
 
@@ -697,7 +698,7 @@ export const LockerDetailPage: React.FC = () => {
       {/* Manual Unlock Confirmation Modal */}
       <ConfirmModal
         open={unlockModalOpen}
-        title={`Manual Unlock — ${locker?.label ?? ''}`}
+        title={locker?.label ? `Manual Unlock: ${locker.label}` : 'Manual Unlock'}
         description="Administrative physical override. Sending an unlock command does not guarantee physical lock movement; verify locker state after refresh."
         confirmLabel="Send Unlock Command"
         danger
@@ -811,7 +812,7 @@ export const LockerDetailPage: React.FC = () => {
       {/* Replace Device Modal */}
       <ConfirmModal
         open={replaceModalOpen}
-        title={`Replace Device — ${locker?.label ?? ''}`}
+        title={locker?.label ? `Replace Device: ${locker.label}` : 'Replace Device'}
         description="Revokes the current ESP32 device binding and provisions a replacement device while keeping locker identity intact."
         confirmLabel="Replace Device"
         danger
@@ -846,7 +847,11 @@ export const LockerDetailPage: React.FC = () => {
       {/* Revoke Device Modal */}
       <ConfirmModal
         open={revokeModalOpen}
-        title={`Revoke Device — ${locker?.activeDevice?.awsThingName ?? ''}`}
+        title={
+          locker?.activeDevice?.awsThingName
+            ? `Revoke Device: ${locker.activeDevice.awsThingName}`
+            : 'Revoke Device'
+        }
         description="Permanently revokes this device certificate. Revoked devices cannot reconnect."
         confirmLabel="Revoke Device"
         danger

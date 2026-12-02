@@ -326,7 +326,7 @@ export const LockersPage: React.FC = () => {
                   <div className="flex items-center gap-2 shrink-0">
                     <div className="flex items-baseline gap-1 text-right leading-none">
                       <span className="text-[24px] font-semibold tabular-nums text-[#16202C]">
-                        —
+                        --
                       </span>
                       <span className="text-[11px] font-semibold italic text-[#08AED6]">Wh</span>
                     </div>
@@ -470,17 +470,17 @@ export const LockersPage: React.FC = () => {
                     <span className="text-[#08AED6]">Thing Name:</span>{' '}
                     {oneTimeBundle.device?.awsThingName ||
                       oneTimeBundle.credentials?.thingName ||
-                      '—'}
+                      '-'}
                   </p>
                   <p>
                     <span className="text-[#08AED6]">Device ID:</span>{' '}
-                    {oneTimeBundle.device?.deviceId || oneTimeBundle.device?.id || '—'}
+                    {oneTimeBundle.device?.deviceId || oneTimeBundle.device?.id || '-'}
                   </p>
                   <p>
                     <span className="text-[#08AED6]">Certificate ID:</span>{' '}
                     {oneTimeBundle.device?.awsCertificateId ||
                       oneTimeBundle.device?.certificateId ||
-                      '—'}
+                      '-'}
                   </p>
                   {(oneTimeBundle.oneTimeCredentialsBundle?.privateKeyPem ||
                     oneTimeBundle.credentials?.privateKeyPem) && (
@@ -505,7 +505,7 @@ export const LockersPage: React.FC = () => {
                   onClick={() => setOneTimeBundle(null)}
                   className="rounded-[10px] bg-[#16202C] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
                 >
-                  I Have Saved It — Close
+                  I Have Saved It (Close)
                 </button>
               </div>
             </div>

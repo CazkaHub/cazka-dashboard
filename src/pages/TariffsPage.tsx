@@ -260,7 +260,9 @@ export const TariffsPage: React.FC = () => {
           <section className="cazka-card p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-bold text-[#16202C]">
-                Active Global Tariff{activeTariff?.name ? ` — ${activeTariff.name}` : ''}
+                {activeTariff?.name
+                  ? `${activeTariff.name} (Active Global Tariff)`
+                  : 'Active Global Tariff'}
               </h3>
               {activeTariff?.effectiveFrom && (
                 <span className="rounded-full bg-[#00C31D]/15 px-3 py-1 text-xs font-semibold text-[#00C31D]">
@@ -313,7 +315,7 @@ export const TariffsPage: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4 text-[#08AED6]" />
                   <h3 className="text-base font-bold text-[#16202C]">
-                    Incoming Global Tariff — {incomingTariff.name}
+                    {incomingTariff.name} (Incoming Global Tariff)
                   </h3>
                 </div>
                 <span className="rounded-full bg-[#08AED6]/15 px-3 py-1 text-xs font-semibold text-[#0682A0]">

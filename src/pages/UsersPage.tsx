@@ -255,7 +255,7 @@ export const UsersPage: React.FC = () => {
                         {u.fullName ? (
                           <HighlightText text={u.fullName} query={search} />
                         ) : (
-                          <span className="text-[#747474]">—</span>
+                          <span className="text-[#747474]">-</span>
                         )}
                       </td>
                       <td>
@@ -353,7 +353,7 @@ export const UsersPage: React.FC = () => {
       {/* Manage User Modal (Role / Status / Full Name / Delete) */}
       <ConfirmModal
         open={Boolean(managingUser) && !deletingUser}
-        title={`Manage User — ${managingUser?.username ?? ''}`}
+        title={managingUser?.username ? `Manage User: ${managingUser.username}` : 'Manage User'}
         description="Update role, account status, or display name. Changing role or deactivating revokes active refresh sessions."
         confirmLabel="Save Changes"
         loading={submitting}

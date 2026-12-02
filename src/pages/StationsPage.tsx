@@ -208,7 +208,7 @@ export const StationsPage: React.FC = () => {
                         <HighlightText text={st.status} query={search} />
                       </span>
                     </td>
-                    <td>{st.totalLockers ?? '—'}</td>
+                    <td>{st.totalLockers ?? '-'}</td>
                   </tr>
                 ))
               )}
@@ -266,7 +266,7 @@ export const StationsPage: React.FC = () => {
       {/* Edit Station Modal */}
       <ConfirmModal
         open={Boolean(editing)}
-        title={`Edit Station — ${editing?.name ?? ''}`}
+        title={editing?.name ? `Edit Station: ${editing.name}` : 'Edit Station'}
         description="Update station details or operational status."
         confirmLabel="Save Changes"
         loading={submitting}

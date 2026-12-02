@@ -93,7 +93,7 @@ function formatReadableDate(dateStr: string): string {
 }
 
 function formatCellValue(val: number | null): string {
-  if (val === null) return '—';
+  if (val === null) return '-';
   if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1)}M`;
   if (val >= 10_000) return `${Math.round(val / 1_000)}K`;
   if (val >= 1_000) return `${(val / 1_000).toFixed(1)}K`;

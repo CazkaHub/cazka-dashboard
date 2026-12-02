@@ -153,7 +153,7 @@ export const TransactionDetailPage: React.FC = () => {
   const energyCost = breakdown?.energyCostRp ?? detail?.energyCostRp ?? null;
   const totalCost = breakdown?.totalCostRp ?? detail?.totalCostRp ?? null;
   const plnCost = breakdown?.estimatedPlnCostRp ?? detail?.estimatedPlnCostRp ?? null;
-  const displaySessionId = detail?.sessionId || detail?.id || sessionId || '—';
+  const displaySessionId = detail?.sessionId || detail?.id || sessionId || '-';
 
   return (
     <div className="space-y-7">

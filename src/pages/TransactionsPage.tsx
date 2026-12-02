@@ -340,12 +340,12 @@ export const TransactionsPage: React.FC = () => {
                           {sid ? (
                             <HighlightText text={formatShortId(sid)} query={search} />
                           ) : (
-                            '—'
+                            '-'
                           )}
                         </td>
                         <td className="font-semibold text-[#FF6B00]">
                           <HighlightText
-                            text={s.lockerLabel || (s.lockerId ? s.lockerId.slice(0, 8) : '—')}
+                            text={s.lockerLabel || (s.lockerId ? s.lockerId.slice(0, 8) : '-')}
                             query={search}
                           />
                         </td>

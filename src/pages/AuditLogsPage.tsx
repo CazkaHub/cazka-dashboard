@@ -17,7 +17,7 @@ import { formatWibDateTime } from '@/utils/format';
 import { getSafeRequestId, getSafeUserErrorMessage } from '@/utils/safeError';
 
 function safeCompact(val: unknown): string {
-  if (val === null || val === undefined) return '—';
+  if (val === null || val === undefined) return '-';
   if (typeof val === 'string') return val;
   try {
     return JSON.stringify(val);
@@ -27,7 +27,7 @@ function safeCompact(val: unknown): string {
 }
 
 function safePretty(val: unknown): string {
-  if (val === null || val === undefined) return '—';
+  if (val === null || val === undefined) return '-';
   if (typeof val === 'string') {
     try {
       const parsed: unknown = JSON.parse(val);

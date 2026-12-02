@@ -2,7 +2,7 @@ const JAKARTA_TZ = 'Asia/Jakarta';
 
 export function formatRupiah(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) {
-    return '—';
+    return '-';
   }
   const intVal = Math.trunc(value);
   return `Rp ${intVal.toLocaleString('id-ID')}`;
@@ -10,7 +10,7 @@ export function formatRupiah(value: number | null | undefined): string {
 
 export function formatRupiahNumberCompact(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) {
-    return '—';
+    return '--';
   }
   const intVal = Math.trunc(value);
   const abs = Math.abs(intVal);
@@ -28,7 +28,7 @@ export function formatRupiahNumberCompact(value: number | null | undefined): str
 
 export function formatWibDateTime(iso: string | null | undefined): string {
   if (!iso) {
-    return '—';
+    return '-';
   }
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) {
@@ -65,7 +65,7 @@ export function formatHeaderClockWib(date: Date): string {
 
 export function formatDuration(seconds: number | null | undefined): string {
   if (seconds === null || seconds === undefined || Number.isNaN(seconds)) {
-    return '—';
+    return '-';
   }
   const total = Math.max(0, Math.floor(seconds));
   const h = Math.floor(total / 3600);
@@ -86,7 +86,7 @@ export function formatShortId(
   endChars = 4
 ): string {
   if (!id) {
-    return '—';
+    return '-';
   }
   const trimmed = id.trim();
   if (trimmed.length <= startChars + endChars + 1) {
@@ -97,7 +97,7 @@ export function formatShortId(
 
 export function maskUidHash(hash: string | null | undefined): string {
   if (!hash) {
-    return '—';
+    return '-';
   }
   if (hash.includes('*')) {
     return hash;

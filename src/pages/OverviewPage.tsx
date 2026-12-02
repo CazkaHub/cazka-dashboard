@@ -327,7 +327,7 @@ export const OverviewPage: React.FC = () => {
                   <Clock className="h-10 w-10 shrink-0 text-[#FF6B00]" strokeWidth={2.2} />
                   <div className="min-w-0 flex-1">
                     <span className="text-[24px] font-bold leading-none text-[#16202C]">
-                      {sessionsDoneValue !== null ? sessionsDoneValue : '—'}
+                      {sessionsDoneValue !== null ? sessionsDoneValue : '--'}
                     </span>
                   </div>
                 </div>
@@ -343,7 +343,7 @@ export const OverviewPage: React.FC = () => {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-1.5">
                       <span className="text-[24px] font-bold leading-none text-[#16202C]">
-                        {energyValue !== null ? Number(energyValue).toFixed(2) : '—'}
+                        {energyValue !== null ? Number(energyValue).toFixed(2) : '--'}
                       </span>
                       <span className="text-[11px] font-semibold italic text-[#08AED6]">kWh</span>
                     </div>
@@ -360,7 +360,7 @@ export const OverviewPage: React.FC = () => {
                   <Gauge className="h-10 w-10 shrink-0 text-[#FF6B00]" strokeWidth={2.2} />
                   <div className="min-w-0 flex-1">
                     <span className="text-[24px] font-bold leading-none text-[#16202C]">
-                      {activeLockersValue !== null ? activeLockersValue : '—'}
+                      {activeLockersValue !== null ? activeLockersValue : '--'}
                     </span>
                   </div>
                 </div>
@@ -435,7 +435,7 @@ export const OverviewPage: React.FC = () => {
                 <div className="flex items-center gap-3">
                   <XCircle className="h-8 w-8 text-[#FF170F]" strokeWidth={2.2} />
                   <span className="text-[28px] font-bold tabular-nums text-[#FF170F]">
-                    {occupiedCount !== null ? occupiedCount : '—'}
+                    {occupiedCount !== null ? occupiedCount : '--'}
                   </span>
                 </div>
                 <span className="text-[14px] font-semibold text-[#747474]">In Use</span>
@@ -445,7 +445,7 @@ export const OverviewPage: React.FC = () => {
                 <div className="flex items-center gap-3">
                   <CheckCircle2 className="h-8 w-8 text-[#00C31D]" strokeWidth={2.2} />
                   <span className="text-[28px] font-bold tabular-nums text-[#00C31D]">
-                    {availableCount !== null ? availableCount : '—'}
+                    {availableCount !== null ? availableCount : '--'}
                   </span>
                 </div>
                 <span className="text-[14px] font-semibold text-[#747474]">Available</span>
@@ -455,7 +455,7 @@ export const OverviewPage: React.FC = () => {
                 <div className="flex items-center gap-3">
                   <Ban className="h-8 w-8 text-[#747474]" strokeWidth={2.2} />
                   <span className="text-[28px] font-bold tabular-nums text-[#747474]">
-                    {oosCount !== null ? oosCount : '—'}
+                    {oosCount !== null ? oosCount : '--'}
                   </span>
                 </div>
                 <span className="text-[14px] font-semibold text-[#747474]">Out Of Service</span>
