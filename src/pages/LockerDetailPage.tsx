@@ -19,6 +19,7 @@ import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { ToolbarPrimaryButton, ToolbarRefreshButton } from '@/components/ui/PageToolbar';
 import {
   ErrorBanner,
+  InlineErrorAlert,
   LoadingBlock,
   ResourceNotFound,
   StaleTimestampBadge,
@@ -44,7 +45,7 @@ import {
   formatWibDateTime,
   isValidUuid,
 } from '@/utils/format';
-import { getSafeUserErrorMessage } from '@/utils/safeError';
+import { getSafeErrorState, type SafeErrorState } from '@/utils/safeError';
 
 interface LockerRouteState {
   locker?: Locker;
@@ -71,9 +72,9 @@ export const LockerDetailPage: React.FC = () => {
 
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<SafeErrorState | null>(null);
   const { showToast } = useToast();
-  const [modalError, setModalError] = useState<string | null>(null);
+  const [modalError, setModalError] = useState<SafeErrorState | null>(null);
 
   // Modals
   const [unlockModalOpen, setUnlockModalOpen] = useState(false);
@@ -198,7 +199,7 @@ export const LockerDetailPage: React.FC = () => {
       }
       setPowerCurve(resolvedCurve);
     } catch (err) {
-      setError(getSafeUserErrorMessage(err, 'Failed to load locker details.'));
+      setError(getSafeErrorState(err, 'Failed to load locker details.'));
     } finally {
       setLoading(false);
     }
@@ -225,7 +226,7 @@ export const LockerDetailPage: React.FC = () => {
   const handleManualUnlock = async () => {
     if (!lockerId) return;
     if (unlockReason.trim().length < 10) {
-      setModalError('Reason must be at least 10 characters for audit compliance.');
+      setModalError({ message: 'Reason must be at least 10 characters for audit compliance.' });
       return;
     }
     setSubmitting(true);
@@ -238,14 +239,15 @@ export const LockerDetailPage: React.FC = () => {
       setUnlockModalOpen(false);
       setUnlockReason('');
       setForceComplete(false);
-      showToast('success', res.message || 'Unlock command sent. Refreshing locker state.');
-      void loadData();
+      showToast(
+        'success',
+        res.message || 'Unlock command sent. Refreshing locker state.',
+        res.requestId
+      );
+      await loadData();
     } catch (err) {
       setModalError(
-        getSafeUserErrorMessage(
-          err,
-          'Manual unlock failed. Refresh locker state before retrying.'
-        )
+        getSafeErrorState(err, 'Manual unlock failed. Refresh locker state before retrying.')
       );
     } finally {
       setSubmitting(false);
@@ -262,16 +264,28 @@ export const LockerDetailPage: React.FC = () => {
     setSubmitting(true);
     setModalError(null);
     try {
-      await coreApi.updateServiceStatus(getResolvedLockerId(locker), {
+      const res = await coreApi.updateServiceStatus(getResolvedLockerId(locker), {
         status: nextStatus,
         reason: nextStatus === 'OUT_OF_SERVICE' ? oosReason.trim() || 'MAINTENANCE' : undefined,
       });
+      setLocker((prev) =>
+        prev
+          ? {
+              ...prev,
+              status: res.data?.status ?? nextStatus,
+              administrativeStatus: res.data?.status ?? nextStatus,
+              outOfServiceReason:
+                res.data?.outOfServiceReason ??
+                (nextStatus === 'OUT_OF_SERVICE' ? oosReason.trim() || 'MAINTENANCE' : null),
+            }
+          : prev
+      );
       setOosModalOpen(false);
       setOosReason('');
-      showToast('success', `Locker status updated to ${nextStatus}.`);
-      void loadData();
+      showToast('success', `Locker status updated to ${nextStatus}.`, res.requestId);
+      await loadData();
     } catch (err) {
-      setModalError(getSafeUserErrorMessage(err, 'Failed to update locker status.'));
+      setModalError(getSafeErrorState(err, 'Failed to update locker status.'));
     } finally {
       setSubmitting(false);
     }
@@ -279,18 +293,21 @@ export const LockerDetailPage: React.FC = () => {
 
   const handleUpdateLabel = async () => {
     if (!locker || !editLabel.trim()) {
-      setModalError('Locker label is required.');
+      setModalError({ message: 'Locker label is required.' });
       return;
     }
     setSubmitting(true);
     setModalError(null);
     try {
-      await registryApi.updateLockerLabel(getResolvedLockerId(locker), editLabel.trim());
+      const res = await registryApi.updateLockerLabel(
+        getResolvedLockerId(locker),
+        editLabel.trim()
+      );
       setLabelModalOpen(false);
-      showToast('success', 'Locker label updated.');
-      void loadData();
+      showToast('success', 'Locker label updated.', res.requestId);
+      await loadData();
     } catch (err) {
-      setModalError(getSafeUserErrorMessage(err, 'Failed to update locker label.'));
+      setModalError(getSafeErrorState(err, 'Failed to update locker label.'));
     } finally {
       setSubmitting(false);
     }
@@ -301,12 +318,12 @@ export const LockerDetailPage: React.FC = () => {
     setSubmitting(true);
     setModalError(null);
     try {
-      await registryApi.replaceDevice(getResolvedLockerId(locker), replaceReason);
+      const res = await registryApi.replaceDevice(getResolvedLockerId(locker), replaceReason);
       setReplaceModalOpen(false);
-      showToast('success', 'Device replacement succeeded.');
-      void loadData();
+      showToast('success', 'Device replacement succeeded.', res.requestId);
+      await loadData();
     } catch (err) {
-      setModalError(getSafeUserErrorMessage(err, 'Device replacement failed.'));
+      setModalError(getSafeErrorState(err, 'Device replacement failed.'));
     } finally {
       setSubmitting(false);
     }
@@ -318,12 +335,26 @@ export const LockerDetailPage: React.FC = () => {
     setSubmitting(true);
     setModalError(null);
     try {
-      await registryApi.revokeDevice(devId, revokeReason);
+      const res = await registryApi.revokeDevice(devId, revokeReason);
+      setLocker((prev) =>
+        prev
+          ? {
+              ...prev,
+              status: 'OUT_OF_SERVICE',
+              administrativeStatus: 'OUT_OF_SERVICE',
+              outOfServiceReason: prev.outOfServiceReason || `Device revoked: ${revokeReason}`,
+              latestDevice: prev.activeDevice
+                ? { ...prev.activeDevice, status: 'REVOKED' }
+                : prev.latestDevice,
+              activeDevice: null,
+            }
+          : prev
+      );
       setRevokeModalOpen(false);
-      showToast('success', 'Device certificate revoked.');
-      void loadData();
+      showToast('success', 'Device certificate revoked.', res.requestId);
+      await loadData();
     } catch (err) {
-      setModalError(getSafeUserErrorMessage(err, 'Device revocation failed.'));
+      setModalError(getSafeErrorState(err, 'Device revocation failed.'));
     } finally {
       setSubmitting(false);
     }
@@ -355,7 +386,11 @@ export const LockerDetailPage: React.FC = () => {
           <ArrowLeft className="h-4 w-4" />
           Back to All Lockers
         </button>
-        <ErrorBanner message={error} onRetry={() => void loadData()} />
+        <ErrorBanner
+          message={error.message}
+          requestId={error.requestId}
+          onRetry={() => void loadData()}
+        />
       </div>
     );
   }
@@ -498,7 +533,7 @@ export const LockerDetailPage: React.FC = () => {
             value={curveMetric}
             onChange={(e) => setCurveMetric(e.target.value as CurveMetric)}
             aria-label="Power curve metric"
-            className="rounded-[10px] border border-[#747474] bg-[#EEEEEE] px-3 py-1 text-[13px] font-semibold text-[#16202C] focus:border-[#FF6B00] focus:outline-none"
+            className="cazka-select rounded-[10px] border border-[#747474] bg-[#EEEEEE] pl-3 pr-9 py-1 text-[13px] font-semibold text-[#16202C] focus:border-[#FF6B00] focus:outline-none"
           >
             <option value="powerW">Power (W)</option>
             <option value="voltageV">Voltage (V)</option>
@@ -619,39 +654,50 @@ export const LockerDetailPage: React.FC = () => {
             </div>
 
             <dl className="grid max-w-2xl grid-cols-[120px_12px_1fr] items-center gap-y-3 text-sm">
-              <dt className="font-semibold text-[#747474]">Device Name</dt>
-              <dd className="font-semibold text-[#747474]">:</dd>
-              <dd className="font-semibold text-[#16202C]">{locker.label}</dd>
+              {(() => {
+                const displayDevice = locker.activeDevice ?? locker.latestDevice ?? null;
+                const deviceStatus = displayDevice?.status || 'NONE';
+                const addedAtIso = locker.createdAt || displayDevice?.activatedAt;
+                return (
+                  <>
+                    <dt className="font-semibold text-[#747474]">Device Name</dt>
+                    <dd className="font-semibold text-[#747474]">:</dd>
+                    <dd className="font-semibold text-[#16202C]">{locker.label}</dd>
 
-              <dt className="font-semibold text-[#747474]">Device ID</dt>
-              <dd className="font-semibold text-[#747474]">:</dd>
-              <dd className="break-all font-medium text-[#16202C]">
-                {locker.activeDevice?.awsThingName ||
-                  locker.activeDevice?.deviceId ||
-                  locker.activeDevice?.id ||
-                  'No active device'}
-              </dd>
+                    <dt className="font-semibold text-[#747474]">Device ID</dt>
+                    <dd className="font-semibold text-[#747474]">:</dd>
+                    <dd className="break-all font-medium text-[#16202C]">
+                      {displayDevice?.awsThingName ||
+                        displayDevice?.deviceId ||
+                        displayDevice?.id ||
+                        'No device bound'}
+                    </dd>
 
-              <dt className="font-semibold text-[#747474]">Device Status</dt>
-              <dd className="font-semibold text-[#747474]">:</dd>
-              <dd>
-                <span
-                  className={[
-                    'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold',
-                    locker.activeDevice?.status === 'ACTIVE'
-                      ? 'bg-[#00C31D]/15 text-[#00C31D]'
-                      : 'bg-[#747474]/15 text-[#747474]',
-                  ].join(' ')}
-                >
-                  {locker.activeDevice?.status || 'NONE'}
-                </span>
-              </dd>
+                    <dt className="font-semibold text-[#747474]">Device Status</dt>
+                    <dd className="font-semibold text-[#747474]">:</dd>
+                    <dd>
+                      <span
+                        className={[
+                          'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold',
+                          deviceStatus === 'ACTIVE'
+                            ? 'bg-[#00C31D]/15 text-[#00C31D]'
+                            : deviceStatus === 'REVOKED'
+                              ? 'bg-[#FF170F]/15 text-[#FF170F]'
+                              : 'bg-[#747474]/15 text-[#747474]',
+                        ].join(' ')}
+                      >
+                        {deviceStatus}
+                      </span>
+                    </dd>
 
-              <dt className="font-semibold text-[#747474]">Added At</dt>
-              <dd className="font-semibold text-[#747474]">:</dd>
-              <dd className="font-medium tabular-nums text-[#16202C]">
-                {formatWibDateTime(locker.createdAt || locker.activeDevice?.activatedAt)} WIB
-              </dd>
+                    <dt className="font-semibold text-[#747474]">Added At</dt>
+                    <dd className="font-semibold text-[#747474]">:</dd>
+                    <dd className="font-medium tabular-nums text-[#16202C]">
+                      {addedAtIso ? `${formatWibDateTime(addedAtIso)} WIB` : '-'}
+                    </dd>
+                  </>
+                );
+              })()}
             </dl>
 
             <div className="flex flex-wrap gap-3 pt-2 border-t border-[#16202C]/10">
@@ -708,9 +754,7 @@ export const LockerDetailPage: React.FC = () => {
       >
         <div className="space-y-3">
           {modalError && (
-            <div className="rounded-[8px] border border-[#FF170F]/40 bg-[#FF170F]/10 px-3 py-2 text-xs font-semibold text-[#FF170F]">
-              {modalError}
-            </div>
+            <InlineErrorAlert message={modalError.message} requestId={modalError.requestId} />
           )}
           <div>
             <div className="flex items-center justify-between">
@@ -762,9 +806,7 @@ export const LockerDetailPage: React.FC = () => {
       >
         <div className="space-y-3">
           {modalError && (
-            <div className="rounded-[8px] border border-[#FF170F]/40 bg-[#FF170F]/10 px-3 py-2 text-xs font-semibold text-[#FF170F]">
-              {modalError}
-            </div>
+            <InlineErrorAlert message={modalError.message} requestId={modalError.requestId} />
           )}
           {!isOos && (
             <div>
@@ -796,9 +838,7 @@ export const LockerDetailPage: React.FC = () => {
       >
         <div className="space-y-3">
           {modalError && (
-            <div className="rounded-[8px] border border-[#FF170F]/40 bg-[#FF170F]/10 px-3 py-2 text-xs font-semibold text-[#FF170F]">
-              {modalError}
-            </div>
+            <InlineErrorAlert message={modalError.message} requestId={modalError.requestId} />
           )}
           <input
             type="text"
@@ -822,9 +862,7 @@ export const LockerDetailPage: React.FC = () => {
       >
         <div className="space-y-3">
           {modalError && (
-            <div className="rounded-[8px] border border-[#FF170F]/40 bg-[#FF170F]/10 px-3 py-2 text-xs font-semibold text-[#FF170F]">
-              {modalError}
-            </div>
+            <InlineErrorAlert message={modalError.message} requestId={modalError.requestId} />
           )}
           <div>
             <label htmlFor="replace-reason" className="block text-xs font-bold text-[#16202C]">
@@ -834,7 +872,7 @@ export const LockerDetailPage: React.FC = () => {
               id="replace-reason"
               value={replaceReason}
               onChange={(e) => setReplaceReason(e.target.value)}
-              className="mt-1 w-full rounded-[8px] border border-[#747474] bg-white px-3 py-2 text-sm font-medium text-[#16202C]"
+              className="cazka-select mt-1 w-full rounded-[8px] border border-[#747474] bg-white pl-3 pr-9 py-2 text-sm font-medium text-[#16202C]"
             >
               <option value="REPLACED_BROKEN">Hardware Broken (REPLACED_BROKEN)</option>
               <option value="LOST_OR_STOLEN">Lost or Stolen (LOST_OR_STOLEN)</option>
@@ -861,9 +899,7 @@ export const LockerDetailPage: React.FC = () => {
       >
         <div className="space-y-3">
           {modalError && (
-            <div className="rounded-[8px] border border-[#FF170F]/40 bg-[#FF170F]/10 px-3 py-2 text-xs font-semibold text-[#FF170F]">
-              {modalError}
-            </div>
+            <InlineErrorAlert message={modalError.message} requestId={modalError.requestId} />
           )}
           <div>
             <label htmlFor="revoke-reason" className="block text-xs font-bold text-[#16202C]">
@@ -873,7 +909,7 @@ export const LockerDetailPage: React.FC = () => {
               id="revoke-reason"
               value={revokeReason}
               onChange={(e) => setRevokeReason(e.target.value)}
-              className="mt-1 w-full rounded-[8px] border border-[#747474] bg-white px-3 py-2 text-sm font-medium text-[#16202C]"
+              className="cazka-select mt-1 w-full rounded-[8px] border border-[#747474] bg-white pl-3 pr-9 py-2 text-sm font-medium text-[#16202C]"
             >
               <option value="REPLACED_BROKEN">Hardware Broken (REPLACED_BROKEN)</option>
               <option value="LOST_OR_STOLEN">Lost or Stolen (LOST_OR_STOLEN)</option>

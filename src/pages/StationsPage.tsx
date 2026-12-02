@@ -300,7 +300,7 @@ export const StationsPage: React.FC = () => {
             <select
               value={editStatus}
               onChange={(e) => setEditStatus(e.target.value as 'ACTIVE' | 'INACTIVE')}
-              className="mt-1 w-full rounded-[8px] border border-[#747474] bg-white px-3 py-1.5 text-sm"
+              className="cazka-select mt-1 w-full rounded-[8px] border border-[#747474] bg-white pl-3 pr-9 py-1.5 text-sm"
             >
               <option value="ACTIVE">ACTIVE</option>
               <option value="INACTIVE">INACTIVE</option>

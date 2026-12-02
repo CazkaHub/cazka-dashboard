@@ -122,7 +122,13 @@ export const coreApi = {
     lockerId: string,
     payload: { status: 'ACTIVE' | 'OUT_OF_SERVICE'; reason?: string }
   ) =>
-    apiRequest<unknown>(`/api/v1/lockers/${lockerId}/service-status`, {
+    apiRequest<{
+      lockerId: string;
+      status: 'ACTIVE' | 'OUT_OF_SERVICE';
+      outOfServiceReason?: string | null;
+      mqttCommandSent?: boolean;
+      updatedAt?: string;
+    }>(`/api/v1/lockers/${lockerId}/service-status`, {
       method: 'PATCH',
       body: payload,
     }),

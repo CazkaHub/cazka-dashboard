@@ -194,6 +194,9 @@ export const LockersPage: React.FC = () => {
     if (getLockerAdminStatus(locker) === 'OUT_OF_SERVICE') {
       return { label: 'Out Of Service', color: '#FF170F' };
     }
+    if (!locker.activeDevice && locker.latestDevice?.status === 'REVOKED') {
+      return { label: 'Device Revoked', color: '#FF170F' };
+    }
     if (rt?.occupancyStatus === 'OCCUPIED') {
       return { label: 'In Use', color: '#08AED6' };
     }

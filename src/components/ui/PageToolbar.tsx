@@ -101,4 +101,4 @@ export const ToolbarPrimaryButton: React.FC<ToolbarPrimaryButtonProps> = ({
 );
 
 export const TOOLBAR_SELECT_CLASS =
-  'h-9 rounded-[10px] border border-[#747474] bg-[#EEEEEE] px-3 text-xs font-semibold text-[#16202C] transition-colors focus:border-[#FF6B00] focus:bg-white focus:outline-none';
+  'cazka-select h-9 rounded-[10px] border border-[#747474] bg-[#EEEEEE] pl-3 pr-9 text-xs font-semibold text-[#16202C] transition-colors focus:border-[#FF6B00] focus:bg-white focus:outline-none';

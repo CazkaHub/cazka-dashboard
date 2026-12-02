@@ -32,7 +32,7 @@ export const PaginationBar: React.FC<PaginationBarProps> = ({
           <select
             value={limit}
             onChange={(e) => onLimitChange(Number(e.target.value))}
-            className="rounded-[6px] border border-[#747474] bg-[#EEEEEE] px-2 py-0.5 text-[13px] font-semibold text-[#16202C]"
+            className="cazka-select-sm rounded-[6px] border border-[#747474] bg-[#EEEEEE] pl-2.5 pr-7 py-0.5 text-[13px] font-semibold text-[#16202C]"
             aria-label="Items per page"
           >
             {[10, 20, 50].map((opt) => (

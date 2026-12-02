@@ -71,6 +71,7 @@ export interface Locker {
   status?: 'ACTIVE' | 'OUT_OF_SERVICE';
   outOfServiceReason?: string | null;
   activeDevice?: ActiveDeviceSummary | null;
+  latestDevice?: ActiveDeviceSummary | null;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -96,6 +97,7 @@ export interface ProvisionLockerResponse {
 
 export interface RegistryAuditLog {
   id: string;
+  actorUserId?: string;
   actorId?: string;
   actorUsername?: string;
   actorRole?: string;

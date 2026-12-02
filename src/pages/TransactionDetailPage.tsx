@@ -266,7 +266,7 @@ export const TransactionDetailPage: React.FC = () => {
             value={curveMetric}
             onChange={(e) => setCurveMetric(e.target.value as CurveMetric)}
             aria-label="Power curve metric"
-            className="rounded-[10px] border border-[#747474] bg-[#EEEEEE] px-3 py-1 text-xs font-semibold text-[#16202C]"
+            className="cazka-select rounded-[10px] border border-[#747474] bg-[#EEEEEE] pl-3 pr-9 py-1 text-xs font-semibold text-[#16202C]"
           >
             <option value="powerW">Power (W)</option>
             <option value="voltageV">Voltage (V)</option>

@@ -11,8 +11,8 @@ import { PaginationBar } from '@/components/ui/PaginationBar';
 import { ErrorBanner, LoadingBlock } from '@/components/ui/StateFeedback';
 import { useAuth } from '@/context/AuthContext';
 import { ApiClientError } from '@/services/apiClient';
-import { extractArray, normalizeMeta, registryApi } from '@/services/cazkaApi';
-import type { PageMeta, RegistryAuditLog } from '@/types/api';
+import { authApi, extractArray, normalizeMeta, registryApi } from '@/services/cazkaApi';
+import type { AuthUser, PageMeta, RegistryAuditLog } from '@/types/api';
 import { formatWibDateTime } from '@/utils/format';
 import { getSafeRequestId, getSafeUserErrorMessage } from '@/utils/safeError';
 
@@ -46,6 +46,7 @@ function safePretty(val: unknown): string {
 export const AuditLogsPage: React.FC = () => {
   const { user } = useAuth();
   const [logs, setLogs] = useState<RegistryAuditLog[]>([]);
+  const [userMap, setUserMap] = useState<Record<string, AuthUser>>({});
   const [meta, setMeta] = useState<PageMeta>({ page: 1, limit: 20, totalItems: 0, totalPages: 1 });
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
@@ -55,11 +56,24 @@ export const AuditLogsPage: React.FC = () => {
   const [selectedLog, setSelectedLog] = useState<RegistryAuditLog | null>(null);
   const [search, setSearch] = useState('');
 
+  const resolveActor = useCallback(
+    (log: RegistryAuditLog) => {
+      const rawId = log.actorUserId || log.actorId;
+      const mapped = rawId ? userMap[rawId] : undefined;
+      const name = log.actorUsername || mapped?.username || (rawId ? rawId.slice(0, 8) : 'System');
+      const fullActor = log.actorUsername || mapped?.username || rawId || 'System';
+      const role = log.actorRole || mapped?.role;
+      return { name, fullActor, role };
+    },
+    [userMap]
+  );
+
   const visibleLogs = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return logs;
     return logs.filter((log) => {
-      const actor = `${log.actorUsername || log.actorId || 'System'} ${log.actorRole || ''}`;
+      const resolved = resolveActor(log);
+      const actor = `${resolved.fullActor} ${resolved.role || ''}`;
       const target = `${log.targetType}: ${log.targetId}`;
       return (
         formatWibDateTime(log.createdAt).toLowerCase().includes(q) ||
@@ -70,7 +84,7 @@ export const AuditLogsPage: React.FC = () => {
         safeCompact(log.newValue).toLowerCase().includes(q)
       );
     });
-  }, [logs, search]);
+  }, [logs, resolveActor, search]);
   const [error, setError] = useState<{
     message: string;
     requestId?: string;
@@ -81,10 +95,26 @@ export const AuditLogsPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await registryApi.listAuditLogs({ page, limit });
-      const list = extractArray<RegistryAuditLog>(res.data);
+      const [auditRes, usersRes] = await Promise.allSettled([
+        registryApi.listAuditLogs({ page, limit }),
+        authApi.listUsers(),
+      ]);
+
+      if (usersRes.status === 'fulfilled') {
+        const nextMap: Record<string, AuthUser> = {};
+        for (const u of extractArray<AuthUser>(usersRes.value.data)) {
+          nextMap[u.id] = u;
+        }
+        setUserMap(nextMap);
+      }
+
+      if (auditRes.status === 'rejected') {
+        throw auditRes.reason;
+      }
+
+      const list = extractArray<RegistryAuditLog>(auditRes.value.data);
       setLogs(list);
-      setMeta(normalizeMeta(res.meta, list.length, page, limit));
+      setMeta(normalizeMeta(auditRes.value.meta, list.length, page, limit));
       setAnimSeq((n) => n + 1);
     } catch (err) {
       setError({
@@ -181,46 +211,46 @@ export const AuditLogsPage: React.FC = () => {
                     </td>
                   </tr>
                 ) : (
-                  visibleLogs.map((log) => (
-                    <tr
-                      key={log.id}
-                      onClick={() => setSelectedLog(log)}
-                      className="cursor-pointer"
-                    >
-                      <td className="whitespace-nowrap tabular-nums">
-                        <HighlightText text={formatWibDateTime(log.createdAt)} query={search} />
-                      </td>
-                      <td>
-                        <span className="font-semibold text-[#16202C]">
+                  visibleLogs.map((log) => {
+                    const actor = resolveActor(log);
+                    return (
+                      <tr
+                        key={log.id}
+                        onClick={() => setSelectedLog(log)}
+                        className="cursor-pointer"
+                      >
+                        <td className="whitespace-nowrap tabular-nums">
+                          <HighlightText text={formatWibDateTime(log.createdAt)} query={search} />
+                        </td>
+                        <td>
+                          <span className="font-semibold text-[#16202C]">
+                            <HighlightText text={actor.name} query={search} />
+                          </span>
+                          {actor.role && (
+                            <span className="ml-1.5 text-[10px] font-bold text-[#747474]">
+                              (<HighlightText text={actor.role} query={search} />)
+                            </span>
+                          )}
+                        </td>
+                        <td className="font-semibold text-[#FF6B00]">
+                          <HighlightText text={log.action} query={search} />
+                        </td>
+                        <td className="font-mono text-[11px]">
                           <HighlightText
-                            text={log.actorUsername || log.actorId?.slice(0, 8) || 'System'}
+                            text={`${log.targetType}: ${log.targetId.slice(0, 8)}`}
                             query={search}
                           />
-                        </span>
-                        {log.actorRole && (
-                          <span className="ml-1.5 text-[10px] font-bold text-[#747474]">
-                            (<HighlightText text={log.actorRole} query={search} />)
-                          </span>
-                        )}
-                      </td>
-                      <td className="font-semibold text-[#FF6B00]">
-                        <HighlightText text={log.action} query={search} />
-                      </td>
-                      <td className="font-mono text-[11px]">
-                        <HighlightText
-                          text={`${log.targetType}: ${log.targetId.slice(0, 8)}`}
-                          query={search}
-                        />
-                        ...
-                      </td>
-                      <td className="max-w-[200px] truncate font-mono text-[11px] text-[#747474]">
-                        <HighlightText text={safeCompact(log.oldValue)} query={search} />
-                      </td>
-                      <td className="max-w-[200px] truncate font-mono text-[11px] text-[#16202C]">
-                        <HighlightText text={safeCompact(log.newValue)} query={search} />
-                      </td>
-                    </tr>
-                  ))
+                          ...
+                        </td>
+                        <td className="max-w-[200px] truncate font-mono text-[11px] text-[#747474]">
+                          <HighlightText text={safeCompact(log.oldValue)} query={search} />
+                        </td>
+                        <td className="max-w-[200px] truncate font-mono text-[11px] text-[#16202C]">
+                          <HighlightText text={safeCompact(log.newValue)} query={search} />
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
@@ -285,8 +315,10 @@ export const AuditLogsPage: React.FC = () => {
                   <dt className="font-semibold text-[#747474]">Actor</dt>
                   <dd className="font-semibold text-[#747474]">:</dd>
                   <dd className="font-semibold text-[#16202C]">
-                    {selectedLog.actorUsername || selectedLog.actorId || 'System'}
-                    {selectedLog.actorRole ? ` (${selectedLog.actorRole})` : ''}
+                    {(() => {
+                      const actor = resolveActor(selectedLog);
+                      return `${actor.fullActor}${actor.role ? ` (${actor.role})` : ''}`;
+                    })()}
                   </dd>
 
                   <dt className="font-semibold text-[#747474]">Target Type</dt>

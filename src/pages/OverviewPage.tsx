@@ -404,7 +404,7 @@ export const OverviewPage: React.FC = () => {
                   value={trendMetric}
                   onChange={(e) => setTrendMetric(e.target.value as TrendMetric)}
                   aria-label="Trend metric"
-                  className="rounded-[10px] border border-[#747474] bg-[#EEEEEE] px-3 py-1 text-[13px] font-semibold text-[#16202C] focus:border-[#FF6B00] focus:outline-none"
+                  className="cazka-select rounded-[10px] border border-[#747474] bg-[#EEEEEE] pl-3 pr-9 py-1 text-[13px] font-semibold text-[#16202C] focus:border-[#FF6B00] focus:outline-none"
                 >
                   <option value="revenue">Revenue (Rp)</option>
                   <option value="energy">Energy (kWh)</option>

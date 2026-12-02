@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { KeyRound, LogOut, UserCog } from 'lucide-react';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { PageToolbar } from '@/components/ui/PageToolbar';
+import { InlineErrorAlert } from '@/components/ui/StateFeedback';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { authApi } from '@/services/cazkaApi';
-import { getSafeUserErrorMessage } from '@/utils/safeError';
+import { getSafeErrorState, type SafeErrorState } from '@/utils/safeError';
 
 export const SettingsPage: React.FC = () => {
   const { user, logout, refreshProfile } = useAuth();
@@ -20,33 +21,33 @@ export const SettingsPage: React.FC = () => {
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [profileUsername, setProfileUsername] = useState('');
   const [profileFullName, setProfileFullName] = useState('');
-  const [profileError, setProfileError] = useState<string | null>(null);
+  const [profileError, setProfileError] = useState<SafeErrorState | null>(null);
 
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<SafeErrorState | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const handleUpdateMyProfile = async () => {
     const cleanUsername = profileUsername.trim();
     if (cleanUsername.length < 3) {
-      setProfileError('Username must be at least 3 characters.');
+      setProfileError({ message: 'Username must be at least 3 characters.' });
       return;
     }
     setSubmitting(true);
     setProfileError(null);
     try {
-      await authApi.updateMyProfile({
+      const res = await authApi.updateMyProfile({
         username: cleanUsername,
         fullName: profileFullName.trim(),
       });
       await refreshProfile();
       setProfileModalOpen(false);
-      showToast('success', 'Your profile has been updated.');
+      showToast('success', 'Your profile has been updated.', res.requestId);
     } catch (err) {
-      setProfileError(getSafeUserErrorMessage(err, 'Failed to update profile.'));
+      setProfileError(getSafeErrorState(err, 'Failed to update profile.'));
     } finally {
       setSubmitting(false);
     }
@@ -54,21 +55,21 @@ export const SettingsPage: React.FC = () => {
 
   const handleChangeMyPassword = async () => {
     if (!currentPassword) {
-      setPasswordError('Current password is required.');
+      setPasswordError({ message: 'Current password is required.' });
       return;
     }
     if (newPassword.length < 8) {
-      setPasswordError('New password must be at least 8 characters.');
+      setPasswordError({ message: 'New password must be at least 8 characters.' });
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError('New password and confirmation do not match.');
+      setPasswordError({ message: 'New password and confirmation do not match.' });
       return;
     }
     setSubmitting(true);
     setPasswordError(null);
     try {
-      await authApi.changeMyPassword({
+      const res = await authApi.changeMyPassword({
         currentPassword,
         newPassword,
       });
@@ -76,13 +77,10 @@ export const SettingsPage: React.FC = () => {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      showToast('success', 'Password updated successfully.');
+      showToast('success', 'Password updated successfully.', res.requestId);
     } catch (err) {
       setPasswordError(
-        getSafeUserErrorMessage(
-          err,
-          'Failed to update password. Please verify your current password.'
-        )
+        getSafeErrorState(err, 'Failed to update password. Please verify your current password.')
       );
     } finally {
       setSubmitting(false);
@@ -185,9 +183,7 @@ export const SettingsPage: React.FC = () => {
       >
         <div className="space-y-3">
           {profileError && (
-            <div className="rounded-[8px] border border-[#FF170F]/40 bg-[#FF170F]/10 px-3 py-2 text-xs font-semibold text-[#FF170F]">
-              {profileError}
-            </div>
+            <InlineErrorAlert message={profileError.message} requestId={profileError.requestId} />
           )}
           <div>
             <label className="block text-xs font-bold text-[#16202C]">Username</label>
@@ -223,9 +219,10 @@ export const SettingsPage: React.FC = () => {
       >
         <div className="space-y-3">
           {passwordError && (
-            <div className="rounded-[8px] border border-[#FF170F]/40 bg-[#FF170F]/10 px-3 py-2 text-xs font-semibold text-[#FF170F]">
-              {passwordError}
-            </div>
+            <InlineErrorAlert
+              message={passwordError.message}
+              requestId={passwordError.requestId}
+            />
           )}
           <div>
             <label className="block text-xs font-bold text-[#16202C]">Current Password</label>

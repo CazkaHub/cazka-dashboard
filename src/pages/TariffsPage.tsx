@@ -115,11 +115,14 @@ export const TariffsPage: React.FC = () => {
     if (activeRes.status === 'fulfilled') {
       setActiveTariff(activeRes.value.data);
     } else {
+      setActiveTariff(null);
       setError(getSafeErrorState(activeRes.reason, 'Failed to load active tariff.'));
     }
 
     if (histRes.status === 'fulfilled') {
       setHistory(extractArray<Tariff>(histRes.value.data));
+    } else if (activeRes.status === 'fulfilled') {
+      setError(getSafeErrorState(histRes.reason, 'Failed to load tariff history.'));
     }
 
     setLoading(false);
@@ -528,11 +531,17 @@ export const TariffsPage: React.FC = () => {
             </div>
             <div>
               <label className="block text-xs font-bold text-[#16202C]">
-                Effective Date (00:00 WIB, min. tomorrow)
+                Effective Date (00:00 WIB{activeTariff ? ', min. tomorrow' : ', today or later'})
               </label>
               <input
                 type="date"
-                min={tomorrowWib}
+                min={
+                  activeTariff
+                    ? tomorrowWib
+                    : new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(
+                        new Date()
+                      )
+                }
                 required
                 value={effectiveDate}
                 onChange={(e) => setEffectiveDate(e.target.value)}

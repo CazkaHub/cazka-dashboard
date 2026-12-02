@@ -341,7 +341,7 @@ export const UsersPage: React.FC = () => {
             <select
               value={newUserRole}
               onChange={(e) => setNewUserRole(e.target.value as UserRole)}
-              className="mt-1 w-full rounded-[8px] border border-[#747474] bg-white px-3 py-1.5 text-sm font-semibold"
+              className="cazka-select mt-1 w-full rounded-[8px] border border-[#747474] bg-white pl-3 pr-9 py-1.5 text-sm font-semibold"
             >
               <option value="OPERATOR">OPERATOR</option>
               <option value="OWNER">OWNER</option>
@@ -379,7 +379,7 @@ export const UsersPage: React.FC = () => {
               <select
                 value={editUserRole}
                 onChange={(e) => setEditUserRole(e.target.value as UserRole)}
-                className="mt-1 w-full rounded-[8px] border border-[#747474] bg-white px-3 py-1.5 text-sm font-semibold"
+                className="cazka-select mt-1 w-full rounded-[8px] border border-[#747474] bg-white pl-3 pr-9 py-1.5 text-sm font-semibold"
               >
                 <option value="OPERATOR">OPERATOR</option>
                 <option value="OWNER">OWNER</option>
@@ -390,7 +390,7 @@ export const UsersPage: React.FC = () => {
               <select
                 value={editUserActive ? 'ACTIVE' : 'INACTIVE'}
                 onChange={(e) => setEditUserActive(e.target.value === 'ACTIVE')}
-                className="mt-1 w-full rounded-[8px] border border-[#747474] bg-white px-3 py-1.5 text-sm font-semibold"
+                className="cazka-select mt-1 w-full rounded-[8px] border border-[#747474] bg-white pl-3 pr-9 py-1.5 text-sm font-semibold"
               >
                 <option value="ACTIVE">ACTIVE</option>
                 <option value="INACTIVE">INACTIVE</option>
