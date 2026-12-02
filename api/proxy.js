@@ -1,5 +1,10 @@
 export default async function handler(req, res) {
-  const targetUrl = `http://cazka-gw.duckdns.org:8081${req.url}`;
+  const urlObj = new URL(req.url, 'http://localhost');
+  const rawPath = urlObj.searchParams.get('__path') || '';
+  urlObj.searchParams.delete('__path');
+  const qs = urlObj.searchParams.toString();
+
+  const targetUrl = `http://cazka-gw.duckdns.org:8081/api/${rawPath}${qs ? `?${qs}` : ''}`;
 
   const headers = {};
   for (const [key, value] of Object.entries(req.headers)) {
