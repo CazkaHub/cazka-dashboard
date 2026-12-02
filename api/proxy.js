@@ -1,30 +1,34 @@
 export default async function handler(req, res) {
   const urlObj = new URL(req.url, 'http://localhost');
-  const rawPath = urlObj.searchParams.get('__path') || '';
+
+  const queryPath = req.query?.__path ?? urlObj.searchParams.get('__path');
+  let rawPath = '';
+  if (Array.isArray(queryPath)) {
+    rawPath = queryPath.join('/');
+  } else if (typeof queryPath === 'string' && queryPath.length > 0) {
+    rawPath = queryPath;
+  } else {
+    rawPath = urlObj.pathname.replace(/^\/api\/?/, '');
+  }
+
   urlObj.searchParams.delete('__path');
   const qs = urlObj.searchParams.toString();
-
   const targetUrl = `http://cazka-gw.duckdns.org:8081/api/${rawPath}${qs ? `?${qs}` : ''}`;
 
-  const blockedHeaders = new Set([
-    'host',
-    'connection',
-    'content-length',
-    'origin',
-    'referer',
-  ]);
+  const allowedHeaders = [
+    'content-type',
+    'authorization',
+    'accept',
+    'accept-language',
+    'cookie',
+    'x-request-id',
+  ];
 
   const headers = {};
-  for (const [key, value] of Object.entries(req.headers)) {
-    const lower = key.toLowerCase();
-    if (
-      !blockedHeaders.has(lower) &&
-      !lower.startsWith('sec-') &&
-      !lower.startsWith('x-vercel-') &&
-      !lower.startsWith('x-forwarded-') &&
-      value
-    ) {
-      headers[key] = Array.isArray(value) ? value.join(', ') : value;
+  for (const key of allowedHeaders) {
+    const val = req.headers[key];
+    if (val) {
+      headers[key] = Array.isArray(val) ? val.join(', ') : val;
     }
   }
 
@@ -52,6 +56,7 @@ export default async function handler(req, res) {
       body,
     });
 
+    res.setHeader('x-proxy-target', targetUrl);
     for (const key of ['content-type', 'content-disposition', 'x-request-id', 'set-cookie']) {
       const val = upstream.headers.get(key);
       if (val) res.setHeader(key, val);
@@ -62,6 +67,7 @@ export default async function handler(req, res) {
   } catch (err) {
     res.status(502).json({
       code: 'ERR_GATEWAY_UNREACHABLE',
+      targetUrl,
       message: err instanceof Error ? err.message : 'Failed to reach API Gateway',
     });
   }
