@@ -6,9 +6,24 @@ export default async function handler(req, res) {
 
   const targetUrl = `http://cazka-gw.duckdns.org:8081/api/${rawPath}${qs ? `?${qs}` : ''}`;
 
+  const blockedHeaders = new Set([
+    'host',
+    'connection',
+    'content-length',
+    'origin',
+    'referer',
+  ]);
+
   const headers = {};
   for (const [key, value] of Object.entries(req.headers)) {
-    if (!['host', 'connection', 'content-length'].includes(key.toLowerCase()) && value) {
+    const lower = key.toLowerCase();
+    if (
+      !blockedHeaders.has(lower) &&
+      !lower.startsWith('sec-') &&
+      !lower.startsWith('x-vercel-') &&
+      !lower.startsWith('x-forwarded-') &&
+      value
+    ) {
       headers[key] = Array.isArray(value) ? value.join(', ') : value;
     }
   }
