@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   useLocation,
   useNavigate,
@@ -8,6 +9,7 @@ import {
 import {
   AlertTriangle,
   ArrowLeft,
+  Download,
   Edit3,
   Repeat,
   ShieldOff,
@@ -36,6 +38,7 @@ import type {
   Locker,
   PowerCurveResponse,
   RealtimeLockerState,
+  ReplaceDeviceResponse,
   SessionSummary,
   Station,
 } from '@/types/api';
@@ -86,6 +89,9 @@ export const LockerDetailPage: React.FC = () => {
   const [editLabel, setEditLabel] = useState('');
   const [replaceModalOpen, setReplaceModalOpen] = useState(false);
   const [replaceReason, setReplaceReason] = useState('REPLACED_BROKEN');
+  const [replacedCredentials, setReplacedCredentials] = useState<ReplaceDeviceResponse | null>(
+    null
+  );
   const [revokeModalOpen, setRevokeModalOpen] = useState(false);
   const [revokeReason, setRevokeReason] = useState('REPLACED_BROKEN');
   const [submitting, setSubmitting] = useState(false);
@@ -320,6 +326,9 @@ export const LockerDetailPage: React.FC = () => {
     try {
       const res = await registryApi.replaceDevice(getResolvedLockerId(locker), replaceReason);
       setReplaceModalOpen(false);
+      if (res.data?.oneTimeCredentialsBundle) {
+        setReplacedCredentials(res.data);
+      }
       showToast('success', 'Device replacement succeeded.', res.requestId);
       await loadData();
     } catch (err) {
@@ -327,6 +336,23 @@ export const LockerDetailPage: React.FC = () => {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleDownloadReplacedBundle = () => {
+    if (!replacedCredentials) return;
+    const content = JSON.stringify(replacedCredentials, null, 2);
+    const blob = new Blob([content], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const thingName =
+      replacedCredentials.newDevice?.awsThingName ||
+      replacedCredentials.oneTimeCredentialsBundle?.deviceId ||
+      replacedCredentials.newDevice?.deviceId ||
+      'device';
+    a.href = url;
+    a.download = `cazka-device-${thingName}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const handleRevokeDevice = async () => {
@@ -918,6 +944,87 @@ export const LockerDetailPage: React.FC = () => {
           </div>
         </div>
       </ConfirmModal>
+
+      {/* One-Time Credentials Bundle Modal after Replace Device */}
+      {replacedCredentials &&
+        createPortal(
+          <div
+            className="cazka-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-[#16202C]/65 p-4 backdrop-blur-[2px]"
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="cazka-modal-enter w-full max-w-lg overflow-hidden rounded-[16px] bg-white shadow-[0_20px_50px_rgba(22,32,44,0.3)] border border-[#16202C]/10">
+              <div className="flex items-start gap-3 px-6 pt-5 pb-4 border-b border-[#16202C]/8">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FF170F]/10">
+                  <AlertTriangle className="h-5 w-5 text-[#FF170F]" />
+                </div>
+                <div>
+                  <h3 className="text-[16px] font-bold text-[#16202C]">
+                    One-Time Device Credentials ({locker?.label || 'Replacement Device'})
+                  </h3>
+                  <p className="mt-1 text-xs font-semibold text-[#FF170F]">
+                    WARNING: The private key is displayed ONLY ONCE and is never saved in browser
+                    storage. Download it now before closing.
+                  </p>
+                </div>
+              </div>
+
+              <div className="px-6 py-5">
+                <div className="space-y-2 rounded-[10px] bg-[#16202C] p-4 text-xs text-[#EEEEEE]">
+                  <p>
+                    <span className="text-[#08AED6]">Thing Name:</span>{' '}
+                    {replacedCredentials.newDevice?.awsThingName ||
+                      replacedCredentials.oneTimeCredentialsBundle?.deviceId ||
+                      '-'}
+                  </p>
+                  <p>
+                    <span className="text-[#08AED6]">Device ID:</span>{' '}
+                    {replacedCredentials.newDevice?.deviceId ||
+                      replacedCredentials.newDevice?.id ||
+                      '-'}
+                  </p>
+                  <p>
+                    <span className="text-[#08AED6]">IoT Endpoint:</span>{' '}
+                    {replacedCredentials.oneTimeCredentialsBundle?.iotEndpoint ||
+                      replacedCredentials.oneTimeCredentialsBundle?.mqttBrokerEndpoint ||
+                      '-'}
+                  </p>
+                  <p>
+                    <span className="text-[#08AED6]">Certificate ID:</span>{' '}
+                    {replacedCredentials.newDevice?.awsCertificateId ||
+                      replacedCredentials.newDevice?.certificateId ||
+                      '-'}
+                  </p>
+                  {(replacedCredentials.oneTimeCredentialsBundle?.privateKeyPem ||
+                    replacedCredentials.oneTimeCredentialsBundle?.privKey) && (
+                    <p className="text-[#FF6B00]">
+                      Private key PEM included in downloadable bundle.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2.5 bg-[#F6F6F6] px-6 py-4 border-t border-[#16202C]/8">
+                <button
+                  type="button"
+                  onClick={handleDownloadReplacedBundle}
+                  className="inline-flex items-center gap-2 rounded-[10px] bg-[#08AED6] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
+                >
+                  <Download className="h-4 w-4" />
+                  Download JSON
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReplacedCredentials(null)}
+                  className="rounded-[10px] bg-[#16202C] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
+                >
+                  I Have Saved It (Close)
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

@@ -76,6 +76,18 @@ export interface Locker {
   updatedAt?: string;
 }
 
+export interface OneTimeCredentialsBundle {
+  deviceId?: string;
+  iotEndpoint?: string;
+  certPem?: string;
+  privKey?: string;
+  mqttBrokerEndpoint?: string;
+  mqttPort?: number;
+  rootCaPem?: string;
+  deviceCertificatePem?: string;
+  privateKeyPem?: string;
+}
+
 export interface ProvisionLockerResponse {
   locker: Locker;
   device: ActiveDeviceSummary;
@@ -85,14 +97,15 @@ export interface ProvisionLockerResponse {
     iotEndpoint?: string;
     thingName?: string;
   };
-  oneTimeCredentialsBundle?: {
-    mqttBrokerEndpoint?: string;
-    mqttPort?: number;
-    rootCaPem?: string;
-    deviceCertificatePem?: string;
-    privateKeyPem?: string;
-  };
+  oneTimeCredentialsBundle?: OneTimeCredentialsBundle;
   oneTimeSecretWarning?: string;
+}
+
+export interface ReplaceDeviceResponse {
+  lockerId: string;
+  revokedDeviceId?: string;
+  newDevice: ActiveDeviceSummary;
+  oneTimeCredentialsBundle?: OneTimeCredentialsBundle;
 }
 
 export interface RegistryAuditLog {

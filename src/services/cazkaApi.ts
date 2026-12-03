@@ -11,6 +11,7 @@ import type {
   RealtimeLockerState,
   RealtimeOverview,
   RegistryAuditLog,
+  ReplaceDeviceResponse,
   SessionDetail,
   SessionSummary,
   Station,
@@ -90,7 +91,7 @@ export const registryApi = {
       body: { label },
     }),
   replaceDevice: (lockerId: string, reason: string) =>
-    apiRequest<ProvisionLockerResponse>(`/api/v1/lockers/${lockerId}/replace-device`, {
+    apiRequest<ReplaceDeviceResponse>(`/api/v1/lockers/${lockerId}/replace-device`, {
       method: 'POST',
       body: { reason },
     }),

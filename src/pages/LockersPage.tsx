@@ -480,6 +480,13 @@ export const LockersPage: React.FC = () => {
                     {oneTimeBundle.device?.deviceId || oneTimeBundle.device?.id || '-'}
                   </p>
                   <p>
+                    <span className="text-[#08AED6]">IoT Endpoint:</span>{' '}
+                    {oneTimeBundle.oneTimeCredentialsBundle?.iotEndpoint ||
+                      oneTimeBundle.oneTimeCredentialsBundle?.mqttBrokerEndpoint ||
+                      oneTimeBundle.credentials?.iotEndpoint ||
+                      '-'}
+                  </p>
+                  <p>
                     <span className="text-[#08AED6]">Certificate ID:</span>{' '}
                     {oneTimeBundle.device?.awsCertificateId ||
                       oneTimeBundle.device?.certificateId ||
